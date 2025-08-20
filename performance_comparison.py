@@ -66,8 +66,9 @@ def demo_performance_comparison():
     print(f"📋 説明: {hasher_info['description']}")
     print()
     
-    # パフォーマンス測定
-    performance = measure_hash_performance(100000)
+    # パフォーマンス測定（デモ用に短縮）
+    iterations = 10
+    performance = measure_hash_performance(iterations)
     
     print(f"\n📊 パフォーマンス測定結果")
     print(f"=" * 40)
@@ -110,8 +111,10 @@ def demo_brute_force_time_estimation():
     print("⏰ ブルートフォース攻撃時間推定")
     print("=" * 60)
     
-    # パフォーマンス測定
-    performance = measure_hash_performance(10000)  # 短時間で測定
+    # パフォーマンス測定（デモ用に短縮）
+    hasher_info = CurrentHasher.get_info()
+    iterations = 10
+    performance = measure_hash_performance(iterations)  # 短時間で測定
     hash_rate = performance['hash_rate']
     
     print(f"⚡ 現在のハッシュ化速度: {hash_rate:,.0f} ハッシュ/秒")
@@ -162,7 +165,10 @@ def demo_security_implications():
     print("🔒 セキュリティへの影響")
     print("=" * 60)
     
-    performance = measure_hash_performance(10000)
+    # パフォーマンス測定（デモ用に短縮）
+    hasher_info = CurrentHasher.get_info()
+    iterations = 10
+    performance = measure_hash_performance(iterations)
     hash_rate = performance['hash_rate']
     
     print(f"⚡ 現在のハッシュ化速度: {hash_rate:,.0f} ハッシュ/秒")

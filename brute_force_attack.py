@@ -11,7 +11,7 @@ import string
 from hashers import CurrentHasher
 
 
-def brute_force_attack(target_hash: str, max_length: int = 4, charset: str = None) -> tuple:
+def brute_force_attack(target_hash: str, max_length: int = 4, charset: str = None, timeout: int = 30) -> tuple:
     """
     ブルートフォース攻撃を実行
     
@@ -19,6 +19,7 @@ def brute_force_attack(target_hash: str, max_length: int = 4, charset: str = Non
         target_hash: クラック対象のハッシュ値
         max_length: 最大文字数
         charset: 使用する文字セット
+        timeout: タイムアウト時間（秒）
     
     Returns:
         (見つかったパスワード, 試行回数, 所要時間) または (None, 試行回数, 所要時間)
@@ -43,9 +44,16 @@ def brute_force_attack(target_hash: str, max_length: int = 4, charset: str = Non
             password = ''.join(combo)
             attempts += 1
             
+            # タイムアウトチェック
+            elapsed = time.time() - start_time
+            if elapsed > timeout:
+                print(f"\n⏰ タイムアウト（{timeout}秒）")
+                print(f"⏱️  所要時間: {elapsed:.3f}秒")
+                print(f"🔢 試行回数: {attempts:,}回")
+                return None, attempts, elapsed
+            
             # 進捗表示（1000件ごと）
             if attempts % 1000 == 0:
-                elapsed = time.time() - start_time
                 rate = attempts / elapsed if elapsed > 0 else 0
                 print(f"  試行回数: {attempts:,} - 速度: {rate:.0f} パスワード/秒")
             
@@ -81,14 +89,10 @@ def demo_brute_force_attack():
     print(f"📋 説明: {hasher_info['description']}")
     print()
     
-    # テストケース（短いパスワードでデモ）
+    # テストケース（デモ用に短縮）
     test_cases = [
         ("a", 1, string.ascii_lowercase),
         ("ab", 2, string.ascii_lowercase),
-        ("123", 3, string.digits),
-        ("abc", 3, string.ascii_lowercase),
-        ("1234", 4, string.digits),
-        ("abcd", 4, string.ascii_lowercase),
     ]
     
     success_count = 0
@@ -101,8 +105,8 @@ def demo_brute_force_attack():
         # パスワードをハッシュ化
         target_hash = CurrentHasher.hash(test_password)
         
-        # ブルートフォース攻撃を実行
-        found_password, attempts, elapsed = brute_force_attack(target_hash, max_length, charset)
+        # ブルートフォース攻撃を実行（30秒タイムアウト）
+        found_password, attempts, elapsed = brute_force_attack(target_hash, max_length, charset, timeout=30)
         
         if found_password:
             success_count += 1
@@ -139,14 +143,12 @@ def demo_complexity_impact():
     print("🔤 文字セット複雑さの影響デモ")
     print("=" * 60)
     
-    test_password = "abc"
+    test_password = "ab"
     target_hash = CurrentHasher.hash(test_password)
     
     charsets = [
         ("数字のみ", string.digits, "0123456789"),
         ("小文字のみ", string.ascii_lowercase, "abcdefghijklmnopqrstuvwxyz"),
-        ("数字+小文字", string.digits + string.ascii_lowercase, "0-9, a-z"),
-        ("数字+小文字+大文字", string.digits + string.ascii_lowercase + string.ascii_uppercase, "0-9, a-z, A-Z"),
     ]
     
     print(f"🎯 テストパスワード: '{test_password}'")
@@ -156,11 +158,11 @@ def demo_complexity_impact():
         print(f"🔤 {charset_name}: {charset_desc}")
         
         # 組み合わせ数を計算
-        total_combinations = sum(len(charset) ** i for i in range(1, 4))  # 1-3文字
+        total_combinations = sum(len(charset) ** i for i in range(1, 3))  # 1-2文字
         print(f"📊 総組み合わせ数: {total_combinations:,}")
         
-        # ブルートフォース攻撃を実行
-        found_password, attempts, elapsed = brute_force_attack(target_hash, 3, charset)
+        # ブルートフォース攻撃を実行（30秒タイムアウト）
+        found_password, attempts, elapsed = brute_force_attack(target_hash, 2, charset, timeout=30)
         
         if found_password:
             print(f"✅ 成功: '{found_password}' - {elapsed:.3f}秒")

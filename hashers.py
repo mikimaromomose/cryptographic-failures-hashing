@@ -53,9 +53,9 @@ class WeakHasher:
         }
 
 
-class SecureHasher:
+class SecurePBKDF2Hasher:
     """
-    セキュアなパスワードハッシャー（OWASP A02:2021 対策版）
+    セキュアなPBKDF2パスワードハッシャー（OWASP A02:2021 対策版）
     
     このハッシャーは以下のセキュリティ機能を提供します：
     1. PBKDF2アルゴリズム（暗号学的に安全）
@@ -110,10 +110,63 @@ class SecureHasher:
             'algorithm': 'PBKDF2-SHA256',
             'salt_used': True,
             'iterations': 100000,
-            'description': 'セキュアなハッシャー（ソルトあり、10万回反復）'
+            'description': 'セキュアなPBKDF2ハッシャー（ソルトあり、10万回反復）'
+        }
+
+
+class SecureBCryptHasher:
+    """
+    セキュアなbcryptパスワードハッシャー（OWASP A02:2021 対策版）
+    
+    このハッシャーは以下のセキュリティ機能を提供します：
+    1. bcryptアルゴリズム（暗号学的に安全）
+    2. 自動生成されるソルト（各パスワードに固有）
+    3. 適切なコストファクター（12回の反復）
+    4. 意図的に遅いハッシュ化（ブルートフォース攻撃に強い）
+    
+    注意: このハッシャーはsecure-versionブランチで使用されます。
+    """
+    
+    @staticmethod
+    def hash(password: str) -> str:
+        """
+        パスワードをbcryptでハッシュ化（セキュア）
+        """
+        try:
+            import bcrypt
+            salt = bcrypt.gensalt(rounds=12)
+            hash_value = bcrypt.hashpw(password.encode('utf-8'), salt)
+            return hash_value.decode('utf-8')
+        except ImportError:
+            # bcryptが利用できない場合はPBKDF2にフォールバック
+            return SecurePBKDF2Hasher.hash(password)
+    
+    @staticmethod
+    def verify(password: str, hash_value: str) -> bool:
+        """
+        パスワードを検証
+        """
+        try:
+            import bcrypt
+            return bcrypt.checkpw(password.encode('utf-8'), hash_value.encode('utf-8'))
+        except ImportError:
+            # bcryptが利用できない場合はPBKDF2にフォールバック
+            return SecurePBKDF2Hasher.verify(password, hash_value)
+    
+    @staticmethod
+    def get_info() -> dict:
+        """
+        ハッシャーの情報を取得
+        """
+        return {
+            'name': 'Secure bcrypt',
+            'algorithm': 'bcrypt',
+            'salt_used': True,
+            'iterations': 4096,  # 2^12
+            'description': 'セキュアなbcryptハッシャー（ソルトあり、コストファクター12）'
         }
 
 
 # 現在のブランチに応じてハッシャーを選択
 # mainブランチでは脆弱なハッシャー、secure-versionブランチではセキュアなハッシャーを使用
-CurrentHasher = WeakHasher
+CurrentHasher = SecureBCryptHasher
