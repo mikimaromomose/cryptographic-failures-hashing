@@ -1,0 +1,9 @@
+# 基本的なライブラリ
+hashlib  # Python標準ライブラリ（追加不要）
+
+# セキュアなハッシュ化用（secure-versionブランチで使用）
+bcrypt==4.0.1
+cryptography==41.0.7
+
+# その他のユーティリティ
+colorama==0.4.6  # カラー出力用
