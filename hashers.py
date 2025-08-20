@@ -169,4 +169,4 @@ class SecureBCryptHasher:
 
 # 現在のブランチに応じてハッシャーを選択
 # mainブランチでは脆弱なハッシャー、secure-versionブランチではセキュアなハッシャーを使用
-CurrentHasher = SecureBCryptHasher
+CurrentHasher = WeakHasher
